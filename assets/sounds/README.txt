@@ -1,0 +1,1 @@
+Sound effects are synthesized at runtime with the Web Audio API (js/audio.js): engine hum, coin pickup, nitro boost, oil skid, near miss, collision, high score and game over. No audio files are required; optional samples can be placed here for future versions.

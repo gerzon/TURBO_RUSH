@@ -1,0 +1,1 @@
+All cars, trucks, barriers, oil slicks, coins, nitro canisters and scenery in TURBO RUSH are drawn procedurally on the HTML5 Canvas (js/player.js, js/obstacles.js, js/game.js). Drop optional sprite images here if you extend the game with external art.

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b1a">
+  <title>TURBO RUSH — Retro Arcade Racing</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+    <div class="game-shell" id="game-shell">
+      <canvas id="game-canvas" width="480" height="720" aria-label="Turbo Rush racing game"></canvas>
+      <div class="crt-overlay" aria-hidden="true"></div>
+
+      <!-- In-game heads-up display -->
+      <div class="hud" id="hud" hidden>
+        <div class="hud-top">
+          <div class="hud-stats">
+            <div class="stat">
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value" id="hud-score">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">HI-SCORE</span>
+              <span class="stat-value cyan" id="hud-hi">0</span>
+            </div>
+            <div class="stat stat-compact">
+              <span class="stat-label">COINS</span>
+              <span class="stat-value gold" id="hud-coins">0</span>
+            </div>
+          </div>
+          <div class="hud-buttons">
+            <button class="icon-btn" type="button" data-action="sound" title="Toggle sound" aria-label="Toggle sound">♪</button>
+            <button class="icon-btn" type="button" data-action="pause" title="Pause (P / ESC)" aria-label="Pause game">II</button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="speed-box">
+            <span class="stat-label">SPEED</span>
+            <span class="speed-value" id="hud-speed">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="nitro-box">
+            <div class="nitro-label"><span>NITRO</span><span id="hud-nitro-pct">100%</span></div>
+            <div class="nitro-track"><div class="nitro-fill" id="hud-nitro-fill"></div></div>
+          </div>
+          <div class="distance-box">
+            <span class="stat-label">DIST</span>
+            <span class="distance-value" id="hud-distance">0 M</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main menu -->
+      <div class="overlay" id="menu-overlay">
+        <div class="panel menu-panel">
+          <div class="eyebrow">1986 ARCADE EDITION</div>
+          <h1 class="game-title"><span class="title-turbo">TURBO</span><span class="title-rush">RUSH</span></h1>
+          <div class="title-rule"></div>
+          <p class="tagline">DODGE TRAFFIC &bull; GRAB COINS &bull; BURN NITRO</p>
+
+          <div class="hi-score-strip">
+            <span>HIGH SCORE</span>
+            <strong id="menu-hi-score">0</strong>
+          </div>
+
+          <button class="arcade-btn primary" type="button" data-action="start">START RACE</button>
+          <button class="arcade-btn ghost" type="button" data-action="sound" id="menu-sound-btn">SOUND: ON</button>
+
+          <div class="controls-legend">
+            <div class="legend-title">CONTROLS</div>
+            <div class="legend-row"><kbd>&larr;</kbd><kbd>&rarr;</kbd> / <kbd>A</kbd><kbd>D</kbd><span>STEER</span></div>
+            <div class="legend-row"><kbd>&uarr;</kbd><kbd>&darr;</kbd> / <kbd>W</kbd><kbd>S</kbd><span>GAS / BRAKE</span></div>
+            <div class="legend-row"><kbd>SPACE</kbd><span>NITRO BOOST</span></div>
+            <div class="legend-row"><kbd>P</kbd> / <kbd>ESC</kbd><span>PAUSE</span></div>
+          </div>
+          <p class="menu-hint">PRESS ENTER OR TAP START</p>
+        </div>
+      </div>
+
+      <!-- Pause screen -->
+      <div class="overlay" id="pause-overlay" hidden>
+        <div class="panel compact-panel">
+          <h2 class="panel-title amber">PAUSED</h2>
+          <div class="pause-stats">
+            <span>SCORE <strong id="pause-score">0</strong></span>
+            <span>DIST <strong id="pause-distance">0 M</strong></span>
+          </div>
+          <button class="arcade-btn primary" type="button" data-action="resume">RESUME</button>
+          <button class="arcade-btn" type="button" data-action="restart">RESTART</button>
+          <button class="arcade-btn ghost" type="button" data-action="menu">MAIN MENU</button>
+          <button class="arcade-btn ghost" type="button" data-action="sound" id="pause-sound-btn">SOUND: ON</button>
+        </div>
+      </div>
+
+      <!-- Game over screen -->
+      <div class="overlay" id="gameover-overlay" hidden>
+        <div class="panel gameover-panel">
+          <h2 class="panel-title danger">GAME OVER</h2>
+          <div class="new-record-badge" id="new-record-badge" hidden>★ NEW HIGH SCORE! ★</div>
+
+          <div class="results-grid">
+            <div class="result-cell wide">
+              <span class="result-label">FINAL SCORE</span>
+              <strong class="result-value" id="final-score">0</strong>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">PREVIOUS BEST</span>
+              <strong class="result-value cyan" id="previous-high-score">0</strong>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">DISTANCE</span>
+              <strong class="result-value" id="final-distance">0 M</strong>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">COINS</span>
+              <strong class="result-value gold" id="final-coins">0</strong>
+            </div>
+          </div>
+
+          <button class="arcade-btn primary" type="button" data-action="restart">RACE AGAIN</button>
+          <button class="arcade-btn ghost" type="button" data-action="menu">MAIN MENU</button>
+          <p class="menu-hint">PRESS ENTER TO RESTART</p>
+        </div>
+      </div>
+
+      <!-- Mobile touch controls (shown on touch devices while playing) -->
+      <div class="touch-controls" id="touch-controls">
+        <div class="touch-cluster">
+          <button class="touch-btn" type="button" data-control="left" aria-label="Steer left">&#9664;</button>
+          <button class="touch-btn" type="button" data-control="right" aria-label="Steer right">&#9654;</button>
+        </div>
+        <div class="touch-cluster">
+          <button class="touch-btn small" type="button" data-control="down" aria-label="Brake">&#9660;</button>
+          <button class="touch-btn small" type="button" data-control="up" aria-label="Accelerate">&#9650;</button>
+          <button class="touch-btn nitro-btn" type="button" data-control="nitro" aria-label="Nitro boost">NITRO</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="page-hint" id="page-hint">ARROWS / WASD TO DRIVE &bull; SPACE FOR NITRO &bull; P TO PAUSE</p>
+  </main>
+
+  <!-- Classic (non-module) scripts keep the game runnable directly from file:// with no server -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/obstacles.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
